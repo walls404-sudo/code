@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 Walls — Combination Lock</title>
+  <style>
+    :root {
+      --bg-dark: #0e1012;
+      --bg-card: #16191d;
+      --metal-light: #7a818a;
+      --metal-mid: #4c525a;
+      --metal-dark: #25292e;
+      --rust: #6f3e27;
+      --text-main: #e6e9ed;
+      --text-muted: #8b939e;
+      --accent-green: #4ade80;
+      --accent-red: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(76, 82, 90, 0.16), transparent 60%),
+        linear-gradient(180deg, #0b0d0f 0%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px;
+    }
+
+    .scene-title {
+      font-size: 0.85rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .lock-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.75));
+    }
+
+    /* القوس المعدني الطويل */
+    .shackle {
+      width: 146px;
+      height: 145px;
+      border: 18px solid var(--metal-mid);
+      border-bottom: none;
+      border-radius: 75px 75px 0 0;
+      position: relative;
+      transform: translateY(14px);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease;
+      background: transparent;
+      box-shadow:
+        inset 4px 4px 10px rgba(255, 255, 255, 0.14),
+        inset -4px -2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .shackle::after {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      border-radius: 75px 75px 0 0;
+      border: 18px solid transparent;
+      border-top-color: rgba(111, 62, 39, 0.35);
+      pointer-events: none;
+    }
+
+    .lock-wrapper.unlocked .shackle {
+      transform: translateY(-34px) rotate(10deg);
+      transform-origin: right bottom;
+      border-color: #8b95a1;
+    }
+
+    /* جسم القفل الطويل */
+    .lock-body {
+      width: 240px;
+      min-height: 290px;
+      background: linear-gradient(145deg, #3c4249 0%, #23272c 48%, #181b1f 100%);
+      border: 2px solid #555c66;
+      border-radius: 22px;
+      padding: 24px 18px 22px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.14),
+        inset 0 -6px 14px rgba(0, 0, 0, 0.75);
+      transition: transform 0.15s ease, border-color 0.3s ease;
+    }
+
+    .lock-body:active {
+      transform: scale(0.988);
+    }
+
+    .lock-wrapper.shake .lock-body {
+      animation: shake 0.36s ease;
+      border-color: var(--accent-red);
+    }
+
+    .lock-wrapper.unlocked .lock-body {
+      border-color: var(--accent-green);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .rivet {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #9aa2ad, #2b2f36);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+    .rivet.tl { top: 12px; left: 12px; }
+    .rivet.tr { top: 12px; right: 12px; }
+    .rivet.bl { bottom: 12px; left: 12px; }
+    .rivet.br { bottom: 12px; right: 12px; }
+
+    /* بكرات الأرقام الأربعة */
+    .dials-panel {
+      width: 100%;
+      background: #101215;
+      border: 1px solid #2e333a;
+      border-radius: 14px;
+      padding: 14px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      position: relative;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    /* خط المؤشر الوسطي للرقم النشط */
+    .dials-panel::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 36px;
+      transform: translateY(-50%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.03);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .dial-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 4;
+    }
+
+    .dial-btn {
+      width: 100%;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: #1d2126;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .dial-btn:hover {
+      background: #2b3038;
+      color: var(--text-main);
+    }
+
+    .dial-wheel {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #f3f5f8;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 12, 14, 0.92) 0%,
+        rgba(46, 51, 58, 0.65) 50%,
+        rgba(10, 12, 14, 0.92) 100%
+      );
+      border-radius: 8px;
+      cursor: ns-resize;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    /* منطقة الضغط للفتح وإظهار كلمة hi */
+    .action-area {
+      width: 100%;
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .open-trigger {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #5f6773;
+      background: linear-gradient(180deg, #32373e 0%, #202429 100%);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .open-trigger:hover {
+      border-color: #9aa2ad;
+      background: linear-gradient(180deg, #3d434c 0%, #272c32 100%);
+    }
+
+    .reveal-box {
+      min-height: 48px;
+      width: 100%;
+      border-radius: 10px;
+      background: #0d0f12;
+      border: 1px dashed #2e343c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+    }
+
+    .lock-wrapper.unlocked .reveal-box {
+      border-style: solid;
+      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(74, 222, 128, 0.08);
+      color: var(--accent-green);
+      text-shadow: 0 0 14px rgba(74, 222, 128, 0.35);
+    }
+
+    .hint {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene-title">404 Walls // Combination Lock</div>
+
+  <div class="lock-wrapper" id="lockWrapper">
+    <div class="shackle" id="shackle"></div>
+
+    <div class="lock-body" id="lockBody" title="Click lock to open">
+      <span class="rivet tl"></span>
+      <span class="rivet tr"></span>
+      <span class="rivet bl"></span>
+      <span class="rivet br"></span>
+
+      <div class="dials-panel" id="dialsPanel"></div>
+
+      <div class="action-area">
+        <button type="button" class="open-trigger" id="openBtn">Press to Open</button>
+        <div class="reveal-box" id="revealBox">••••</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">
+    Scroll wheel, drag up/down, or use ▲ / ▼ on each dial (0–9).<br />
+    Set the code and click the lock to open.
+  </div>
+
+  <script>
+    const TARGET_CODE = "4580";
+    const dialsPanel = document.getElementById("dialsPanel");
+    const lockWrapper = document.getElementById("lockWrapper");
+    const lockBody = document.getElementById("lockBody");
+    const openBtn = document.getElementById("openBtn");
+    const revealBox = document.getElementById("revealBox");
+
+    const digits = [0, 0, 0, 0];
+    const wheelElements = [];
+
+    // صوت ميكانيكي خفيف عند تدوير الأرقام أو الفتح
+    let audioCtx = null;
+    function playClick(freq = 520, duration = 0.045) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function updateDialDisplay(index) {
+      wheelElements[index].textContent = digits[index];
+      // إذا غيّر المستخدم الرقم بعد الفتح، يعود القفل للوضع المغلق
+      if (lockWrapper.classList.contains("unlocked")) {
+        lockWrapper.classList.remove("unlocked");
+        revealBox.textContent = "••••";
+      }
+    }
+
+    function stepDigit(index, delta) {
+      digits[index] = (digits[index] + delta + 10) % 10;
+      playClick(delta > 0 ? 640 : 460, 0.04);
+      updateDialDisplay(index);
+    }
+
+    // بناء البكرات الأربع الدوّارة
+    for (let i = 0; i < 4; i++) {
+      const col = document.createElement("div");
+      col.className = "dial-column";
+
+      const upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "dial-btn";
+      upBtn.setAttribute("aria-label", `Increase digit ${i + 1}`);
+      upBtn.textContent = "▲";
+      upBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        stepDigit(i, 1);
+      });
+
+      const wheel = document.createElement("div");
+      wheel.className = "dial-wheel";
+      wheel.textContent = digits[i];
+
+      // التدوير بعجلة الماوس
+      wheel.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          stepDigit(i, e.deltaY < 0 ? 1 : -1);
+        },
+        { passive: false }
+      );
+
+      // السحب بالماوس أو اللمس للأعلى والأسفل
+      let startY = null;
+      wheel.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        startY = e.clientY;
+        wheel.setPointerCapture(e.pointerId);
+      });
+
+      wheel.addEventListener("pointermove", (e) => {
+        if (startY === null) return;
+        const diff = startY - e.clientY;
+        if (Math.abs(diff) >= 18) {
+          stepDigit(i, diff > 0 ? 1 : -1);
+          startY = e.clientY;
+        }
+      });
+
+      wheel.addEventListener("pointerup", () => {
+        startY = null;
+      });
+
+      const downBtn = document.createElement("button");
+      downBtn.type = "button";
+      downBtn.className = "dial-btn";
+      downBtn.setAttribute("aria-label", `Decrease digit ${i + 1}`);
+      downBtn.textContent = "▼";
+      downBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        stepDigit(i, -1);
+      });
+
+      col.append(upBtn, wheel, downBtn);
+      dialsPanel.appendChild(col);
+      wheelElements.push(wheel);
+    }
+
+    function attemptUnlock() {
+      const currentCode = digits.join("");
+      if (currentCode === TARGET_CODE) {
+        lockWrapper.classList.remove("shake");
+        lockWrapper.classList.add("unlocked");
+        revealBox.textContent = "hi";
+        playClick(780, 0.08);
+        setTimeout(() => playClick(1040, 0.12), 85);
+      } else {
+        lockWrapper.classList.remove("unlocked");
+        revealBox.textContent = "••••";
+        playClick(210, 0.09);
+        lockWrapper.classList.remove("shake");
+        void lockWrapper.offsetWidth;
+        lockWrapper.classList.add("shake");
+      }
+    }
+
+    lockBody.addEventListener("click", attemptUnlock);
+    openBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      attemptUnlock();
+    });
+  </script>
+</body>
+</html>
